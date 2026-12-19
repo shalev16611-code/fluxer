@@ -183,17 +183,17 @@ function parseGatewayPayload(json: string): GatewayPayload {
 	if (!isRecord(parsed) || typeof parsed.op !== 'number' || !Number.isFinite(parsed.op)) {
 		throw new Error('Gateway payload missing numeric opcode');
 	}
-	if (parsed.s !== undefined && typeof parsed.s !== 'number') {
+	if (parsed.s !== undefined && parsed.s !== null && typeof parsed.s !== 'number') {
 		throw new Error('Gateway payload sequence must be numeric when present');
 	}
-	if (parsed.t !== undefined && typeof parsed.t !== 'string') {
+	if (parsed.t !== undefined && parsed.t !== null && typeof parsed.t !== 'string') {
 		throw new Error('Gateway payload event type must be a string when present');
 	}
 	return {
 		op: parsed.op,
 		d: parsed.d,
-		s: parsed.s,
-		t: parsed.t,
+		s: parsed.s == null ? undefined : parsed.s,
+		t: parsed.t == null ? undefined : parsed.t,
 	};
 }
 
