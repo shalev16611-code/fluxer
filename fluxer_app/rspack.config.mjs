@@ -1277,9 +1277,14 @@ export default () => {
 						{
 							context: ['/api'],
 							target: process.env.FLUXER_DEV_API_PROXY_TARGET,
-							changeOrigin: true,
-							secure: true,
-						},
+  changeOrigin: true,
+  secure: true,
+  // The instance rejects foreign origins with INVALID_API_ORIGIN, so present requests as its own.
+  headers: {
+  Origin: new URL(process.env.FLUXER_DEV_API_PROXY_TARGET).origin,
+  Referer: `${new URL(process.env.FLUXER_DEV_API_PROXY_TARGET).origin}/`,
+  },
+  },
 					]
 				: undefined,
 			static: {
