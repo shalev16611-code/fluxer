@@ -1271,6 +1271,22 @@ export default () => {
 			historyApiFallback: true,
 			allowedHosts: 'all',
 			headers: isDevelopment ? devServerHeaders : devCorsHeaders,
+			// Lets the client run without a local backend by forwarding same-origin /api calls to an existing instance.
+			proxy: process.env.FLUXER_DEV_API_PROXY_TARGET
+				? [
+						{
+							context: ['/api'],
+							target: process.env.FLUXER_DEV_API_PROXY_TARGET,
+  changeOrigin: true,
+  secure: true,
+  // The instance rejects foreign origins with INVALID_API_ORIGIN, so present requests as its own.
+  headers: {
+  Origin: new URL(process.env.FLUXER_DEV_API_PROXY_TARGET).origin,
+  Referer: `${new URL(process.env.FLUXER_DEV_API_PROXY_TARGET).origin}/`,
+  },
+  },
+					]
+				: undefined,
 			static: {
 				directory: DIST_DIR,
 				watch: false,
